@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SYSTEM // AWAKENING</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #070b14;
+    --bg2: #0a0f1e;
+    --card: rgba(10,20,45,0.85);
+    --border: rgba(0,180,255,0.2);
+    --accent: #00b4ff;
+    --accent2: #0066ff;
+    --accent3: #7b2fff;
+    --glow: rgba(0,180,255,0.15);
+    --text: #c8e0ff;
+    --text2: #6a8aaa;
+    --red: #ff3a5c;
+    --green: #00ffaa;
+    --yellow: #ffcc00;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-ui: 'Rajdhani', sans-serif;
+    --font-body: 'Exo 2', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 20px;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 460px;
+    padding: 0 12px;
+    position: relative;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .header-logo {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .header-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 1px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    backdrop-filter: blur(8px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.7;
+  }
+
+  /* ── LEVEL & XP ── */
+  .level-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .level-badge {
+    width: 56px; height: 56px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    box-shadow: 0 0 16px rgba(0,180,255,0.3);
+    flex-shrink: 0;
+    background: rgba(0,180,255,0.05);
+  }
+
+  .level-badge .lv-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .level-badge .lv-num {
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .xp-area { flex: 1; }
+
+  .xp-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .xp-bar {
+    height: 6px;
+    background: rgba(0,180,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(0,180,255,0.15);
+  }
+
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .streak-row {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--yellow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-item {
+    background: rgba(0,180,255,0.04);
+    border: 1px solid rgba(0,180,255,0.12);
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  .stat-name {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .stat-val {
+    font-family: var(--font-ui);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-bar {
+    height: 3px;
+    background: rgba(0,180,255,0.1);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── QUEST ── */
+  .quest-type-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+  }
+
+  .badge-train { background: rgba(255,90,50,0.15); color: #ff7a50; border: 1px solid rgba(255,90,50,0.3); }
+  .badge-study { background: rgba(120,80,255,0.15); color: #a080ff; border: 1px solid rgba(120,80,255,0.3); }
+  .badge-rest  { background: rgba(0,255,160,0.1);  color: #00ffaa; border: 1px solid rgba(0,255,160,0.2); }
+  .badge-sleep { background: rgba(0,100,200,0.15); color: #80c0ff; border: 1px solid rgba(0,100,200,0.3); }
+
+  .quest-title {
+    font-family: var(--font-ui);
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .quest-desc {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .quest-rewards {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .reward-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(0,180,255,0.1);
+    border: 1px solid rgba(0,180,255,0.2);
+    color: var(--accent);
+  }
+
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0,100,255,0.3);
+  }
+
+  .btn-primary:active { box-shadow: 0 2px 8px rgba(0,100,255,0.2); }
+
+  .btn-danger {
+    background: rgba(255,58,92,0.12);
+    color: var(--red);
+    border: 1px solid rgba(255,58,92,0.25);
+  }
+
+  .btn-ghost {
+    background: rgba(0,180,255,0.07);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .btn-success {
+    background: rgba(0,255,170,0.12);
+    color: var(--green);
+    border: 1px solid rgba(0,255,170,0.25);
+  }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+    flex: none;
+  }
+
+  /* ── SYSTEM CHAT ── */
+  .chat-messages {
+    max-height: 160px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+
+  .chat-messages::-webkit-scrollbar { display: none; }
+
+  .chat-msg {
+    margin-bottom: 8px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .chat-msg .msg-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+  }
+
+  .msg-system .msg-label { color: var(--accent); }
+  .msg-user .msg-label   { color: var(--text2); text-align: right; }
+
+  .chat-msg .msg-text {
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: inline-block;
+    max-width: 95%;
+  }
+
+  .msg-system .msg-text {
+    background: rgba(0,180,255,0.07);
+    border: 1px solid rgba(0,180,255,0.12);
+    color: var(--text);
+    border-radius: 0 8px 8px 8px;
+  }
+
+  .msg-user .msg-text {
+    background: rgba(120,80,255,0.1);
+    border: 1px solid rgba(120,80,255,0.2);
+    color: var(--text);
+    border-radius: 8px 0 8px 8px;
+    float: right;
+    clear: both;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .chat-input {
+    flex: 1;
+    background: rgba(0,180,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input:focus { border-color: rgba(0,180,255,0.4); }
+  .chat-input::placeholder { color: var(--text2); }
+
+  /* ── MUSIC ── */
+  .music-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .music-toggle {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(0,180,255,0.07);
+    color: var(--accent);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .music-toggle.active {
+    background: rgba(0,180,255,0.15);
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,180,255,0.2);
+  }
+
+  .music-toggle:active { transform: scale(0.93); }
+
+  .music-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .mode-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(0,180,255,0.05);
+    color: var(--text2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active {
+    background: rgba(0,180,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .vis-bar-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 20px;
+  }
+
+  .vis-bar {
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.5;
+    transition: height 0.15s;
+  }
+
+  /* ── OVERLAY ── */
+  #overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,5,15,0.92);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+
+  #overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .overlay-box {
+    width: calc(100% - 40px);
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid rgba(0,180,255,0.3);
+    border-radius: 16px;
+    padding: 24px 20px;
+    transform: scale(0.92);
+    transition: transform 0.5s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #overlay.show .overlay-box { transform: scale(1); }
+
+  .overlay-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .overlay-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .overlay-tag::before, .overlay-tag::after {
+    content: '──';
+    opacity: 0.3;
+  }
+
+  #overlay-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 60px;
+    margin-bottom: 20px;
+  }
+
+  #overlay-close {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 9px;
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  #overlay-close:active { opacity: 0.85; transform: scale(0.98); }
+
+  /* ── NOTIF BTN ── */
+  .notif-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .notif-status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text2);
+  }
+
+  /* ── SCAN LINE ── */
+  @keyframes scan {
+    0%   { top: -2px; }
+    100% { top: 100%; }
+  }
+
+  .scanline {
+    position: fixed;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(transparent, rgba(0,180,255,0.03), transparent);
+    pointer-events: none;
+    z-index: 999;
+    animation: scan 6s linear infinite;
+  }
+
+  /* ── CURSOR BLINK ── */
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 13px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity:1; }
+    50%       { opacity:0; }
+  }
+
+  /* ── MISC ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 8px 0;
+  }
+
+  .flex-row { display: flex; gap: 8px; }
+
+  .no-quest {
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 6px;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.5; transform:scale(0.7); }
+  }
+
+  .section-title {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<!-- SYSTEM OVERLAY -->
+<div id="overlay">
+  <div class="overlay-box">
+    <div class="overlay-tag">SYSTEM</div>
+    <div id="overlay-text"></div>
+    <button id="overlay-close" style="display:none" onclick="closeOverlay()">[ ПРИНЯТЬ ]</button>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">// SYSTEM</div>
+    <div class="header-time" id="header-time">00:00</div>
+  </div>
+
+  <!-- LEVEL & XP -->
+  <div class="card">
+    <div class="card-label">// СТАТУС ИГРОКА</div>
+    <div class="level-row">
+      <div class="level-badge">
+        <span class="lv-label">LV</span>
+        <span class="lv-num" id="disp-level">1</span>
+      </div>
+      <div class="xp-area">
+        <div class="xp-label">
+          <span>ОПЫТ</span>
+          <span id="disp-xp-text">0 / 100</span>
+        </div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xp-fill" style="width:0%"></div>
+        </div>
+        <div class="streak-row">
+          <span>🔥</span>
+          <span>СЕРИЯ: <span id="disp-streak">0</span> дней</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="card">
+    <div class="card-label">// ХАРАКТЕРИСТИКИ</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-name">⚔ STRENGTH</div>
+        <div class="stat-val" id="stat-str">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-str" style="width:0%"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-name">📚 INTELLIGENCE</div>
+        <div class="stat-val" id="stat-int">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-int" style="width:0%;background:#a080ff"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-name">⚡ DISCIPLINE</div>
+        <div class="stat-val" id="stat-dis">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-dis" style="width:0%;background:#ffcc00"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-name">💤 RECOVERY</div>
+        <div class="stat-val" id="stat-rec">0</div>
+        <div class="stat-bar"><div class="stat-bar-fill" id="bar-rec" style="width:0%;background:#00ffaa"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUEST -->
+  <div class="card">
+    <div class="card-label">// АКТИВНЫЙ КВЕСТ</div>
+    <div id="quest-area">
+      <div class="no-quest">[ КВЕСТ НЕ НАЗНАЧЕН ]<span class="cursor"></span></div>
+    </div>
+    <div class="flex-row" style="margin-top:8px">
+      <button class="btn btn-ghost btn-sm" onclick="newQuest()">⟳ НОВЫЙ</button>
+    </div>
+  </div>
+
+  <!-- SLEEP -->
+  <div class="card" id="sleep-card" style="display:none">
+    <div class="card-label">// СОН</div>
+    <div class="section-title">Оценка качества сна</div>
+    <p style="font-size:13px;color:var(--text2);margin:8px 0 12px">Как ты спал этой ночью?</p>
+    <div class="flex-row">
+      <button class="btn btn-danger" onclick="rateSleep(25)">😴 Плохо</button>
+      <button class="btn btn-ghost" onclick="rateSleep(60)">😐 Норм</button>
+      <button class="btn btn-success" onclick="rateSleep(100)">✨ Отлично</button>
+    </div>
+  </div>
+
+  <!-- SYSTEM AI -->
+  <div class="card">
+    <div class="card-label">// ИИ-СИСТЕМА</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px">
+      <span class="pulse-dot"></span>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--accent)">СИСТЕМА ОНЛАЙН</span>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Напиши системе..." maxlength="120" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-ghost btn-sm" onclick="sendChat()">▶</button>
+    </div>
+  </div>
+
+  <!-- MUSIC -->
+  <div class="card">
+    <div class="card-label">// АУДИО</div>
+    <div class="music-row">
+      <button class="music-toggle" id="music-btn" onclick="toggleMusic()">▶</button>
+      <div>
+        <div class="music-modes">
+          <button class="mode-btn active" id="mode-workout" onclick="setMode('workout')">ТРЕНИРОВКА</button>
+          <button class="mode-btn" id="mode-calm" onclick="setMode('calm')">СПОКОЙНАЯ</button>
+        </div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+          <div class="vis-bar-group" id="vis-bars">
+            <div class="vis-bar" style="height:4px"></div>
+            <div class="vis-bar" style="height:8px"></div>
+            <div class="vis-bar" style="height:4px"></div>
+            <div class="vis-bar" style="height:12px"></div>
+            <div class="vis-bar" style="height:6px"></div>
+            <div class="vis-bar" style="height:10px"></div>
+            <div class="vis-bar" style="height:5px"></div>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:9px;color:var(--text2)" id="music-label">ВЫКЛ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="card">
+    <div class="card-label">// УВЕДОМЛЕНИЯ</div>
+    <div class="notif-row">
+      <button class="btn btn-ghost btn-sm" onclick="requestNotif()">🔔 Разрешить</button>
+      <button class="btn btn-ghost btn-sm" onclick="sendTestNotif()">📤 Тест</button>
+      <span class="notif-status" id="notif-status">—</span>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const DEFAULT = {
+  xp:0, level:1, streak:0, lastDate:'',
+  stats:{ str:0, int:0, dis:0, rec:0 },
+  sleepRated: false
+};
+
+let S = loadState();
+let currentQuest = null;
+let musicOn = false;
+let musicMode = 'workout';
+let visInterval = null;
+let audioCtx = null;
+let musicTimeout = null;
+
+// ═══════════════════════════════════════
+//  PERSIST
+// ═══════════════════════════════════════
+function loadState(){
+  try {
+    const d = localStorage.getItem('sys_v1');
+    if(d) return Object.assign({}, DEFAULT, JSON.parse(d));
+  } catch(e){}
+  return Object.assign({}, DEFAULT, { stats:{str:0,int:0,dis:0,rec:0} });
+}
+
+function save(){
+  try { localStorage.setItem('sys_v1', JSON.stringify(S)); } catch(e){}
+}
+
+// ═══════════════════════════════════════
+//  QUESTS DATA
+// ═══════════════════════════════════════
+const QUESTS = [
+  { id:'pushups',  type:'train', title:'Отжимания',       desc:'Выполни 3 подхода по 15 отжиманий.',     xp:20, stat:'str', statVal:2, badge:'badge-train', label:'ТРЕНИРОВКА' },
+  { id:'squat',    type:'train', title:'Приседания',       desc:'100 приседаний. Разбей на подходы.',     xp:20, stat:'str', statVal:2, badge:'badge-train', label:'ТРЕНИРОВКА' },
+  { id:'plank',    type:'train', title:'Планка',           desc:'Держи планку 60 секунд. 3 подхода.',     xp:15, stat:'str', statVal:1, badge:'badge-train', label:'ТРЕНИРОВКА' },
+  { id:'read',     type:'study', title:'Чтение',           desc:'Прочитай 20 страниц книги или статью.',  xp:20, stat:'int', statVal:2, badge:'badge-study', label:'УЧЁБА' },
+  { id:'code',     type:'study', title:'Программирование', desc:'Напиши или разбери код 30+ минут.',       xp:25, stat:'int', statVal:3, badge:'badge-study', label:'УЧЁБА' },
+  { id:'learn',    type:'study', title:'Новый навык',      desc:'Потрать 25 минут на изучение чего-то.',  xp:20, stat:'int', statVal:2, badge:'badge-study', label:'УЧЁБА' },
+  { id:'water',    type:'rest',  title:'Гидратация',       desc:'Выпей 2 литра воды в течение дня.',      xp:10, stat:'rec', statVal:1, badge:'badge-rest',  label:'ОТДЫХ' },
+  { id:'walk',     type:'rest',  title:'Прогулка',         desc:'Прогуляйся 20–30 минут на свежем воздухе.', xp:15, stat:'rec', statVal:1, badge:'badge-rest',  label:'ОТДЫХ' },
+  { id:'meditate', type:'rest',  title:'Медитация',        desc:'10 минут осознанного дыхания.',          xp:15, stat:'dis', statVal:2, badge:'badge-rest',  label:'ОТДЫХ' },
+  { id:'journal',  type:'rest',  title:'Дневник',          desc:'Запиши мысли и итоги дня.',              xp:15, stat:'dis', statVal:2, badge:'badge-rest',  label:'ОТДЫХ' },
+];
+
+const SLEEP_QUEST = { type:'sleep', title:'Отход ко сну', desc:'Пора восстановить силы. Ляг спать до 23:00.', xp:15, stat:'rec', statVal:2, badge:'badge-sleep', label:'СОН' };
+
+// ═══════════════════════════════════════
+//  RENDER UI
+// ═══════════════════════════════════════
+function render(){
+  const xpNeeded = 100;
+  const xpCur = S.xp % xpNeeded;
+  document.getElementById('disp-level').textContent = S.level;
+  document.getElementById('disp-xp-text').textContent = `${xpCur} / ${xpNeeded}`;
+  document.getElementById('xp-fill').style.width = (xpCur/xpNeeded*100)+'%';
+  document.getElementById('disp-streak').textContent = S.streak;
+
+  const cap = v => Math.min(v*5, 100);
+  document.getElementById('stat-str').textContent = S.stats.str;
+  document.getElementById('stat-int').textContent = S.stats.int;
+  document.getElementById('stat-dis').textContent = S.stats.dis;
+  document.getElementById('stat-rec').textContent = S.stats.rec;
+  document.getElementById('bar-str').style.width = cap(S.stats.str)+'%';
+  document.getElementById('bar-int').style.width = cap(S.stats.int)+'%';
+  document.getElementById('bar-dis').style.width = cap(S.stats.dis)+'%';
+  document.getElementById('bar-rec').style.width = cap(S.stats.rec)+'%';
+}
+
+// ═══════════════════════════════════════
+//  CLOCK
+// ═══════════════════════════════════════
+function updateClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('header-time').textContent = h+':'+m;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════
+//  STREAK CHECK
+// ═══════════════════════════════════════
+function checkStreak(){
+  const today = new Date().toDateString();
+  if(S.lastDate !== today){
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate()-1);
+    if(S.lastDate === yesterday.toDateString()){
+      S.streak++;
+    } else if(S.lastDate !== today){
+      S.streak = S.lastDate ? 0 : S.streak;
+    }
+    S.lastDate = today;
+    save();
+  }
+}
+
+// ═══════════════════════════════════════
+//  QUESTS
+// ═══════════════════════════════════════
+function newQuest(){
+  const hour = new Date().getHours();
+  if(hour >= 21){
+    currentQuest = SLEEP_QUEST;
+  } else {
+    currentQuest = QUESTS[Math.floor(Math.random()*QUESTS.length)];
+  }
+  renderQuest();
+  playSound('pop');
+}
+
+function renderQuest(){
+  const area = document.getElementById('quest-area');
+  if(!currentQuest){
+    area.innerHTML = '<div class="no-quest">[ КВЕСТ НЕ НАЗНАЧЕН ]<span class="cursor"></span></div>';
+    return;
+  }
+  const q = currentQuest;
+  area.innerHTML = `
+    <span class="quest-type-badge ${q.badge}">${q.label}</span>
+    <div class="quest-title">${q.title}</div>
+    <div class="quest-desc">${q.desc}</div>
+    <div class="quest-rewards">
+      <span class="reward-tag">+${q.xp} XP</span>
+      <span class="reward-tag">+${q.statVal} ${statName(q.stat)}</span>
+    </div>
+    <div class="quest-actions">
+      <button class="btn btn-success" onclick="completeQuest()">✔ ВЫПОЛНИТЬ</button>
+      <button class="btn btn-danger" onclick="declineQuest()">✘ ОТКЛОНИТЬ</button>
+    </div>
+  `;
+}
+
+function statName(s){
+  return {str:'STR',int:'INT',dis:'DIS',rec:'REC'}[s]||s;
+}
+
+function completeQuest(){
+  if(!currentQuest) return;
+  const q = currentQuest;
+  addXP(q.xp);
+  S.stats[q.stat] = (S.stats[q.stat]||0) + q.statVal;
+  S.lastDate = new Date().toDateString();
+  save(); render();
+  playSound('confirm');
+  addSysMsg(`Квест "${q.title}" выполнен! +${q.xp} XP, +${q.statVal} ${statName(q.stat)}.`);
+  currentQuest = null;
+  renderQuest();
+
+  if(q.type === 'sleep'){
+    S.sleepRated = false;
+    save();
+    setTimeout(()=>{ document.getElementById('sleep-card').style.display='block'; },500);
+  }
+}
+
+function declineQuest(){
+  playSound('error');
+  addSysMsg('Квест отклонён. Активность снижена.');
+  currentQuest = null;
+  renderQuest();
+}
+
+function addXP(amount){
+  S.xp += amount;
+  if(S.xp % 100 < amount % 100 || S.xp % 100 === 0){
+    if(S.xp >= S.level * 100){
+      S.level++;
+      setTimeout(()=>showOverlay(`УРОВЕНЬ ПОВЫШЕН!\n\nДостигнут уровень ${S.level}.\nСистема подтверждает прогресс.`),300);
+    }
+  }
+  save();
+}
+
+// ═══════════════════════════════════════
+//  SLEEP
+// ═══════════════════════════════════════
+function rateSleep(quality){
+  document.getElementById('sleep-card').style.display='none';
+  const bonus = Math.round(quality * 0.2);
+  addXP(bonus);
+  S.stats.rec = (S.stats.rec||0)+1;
+  S.sleepRated = true;
+  save(); render();
+  playSound('confirm');
+  addSysMsg(`Качество сна: ${quality}%. Получено +${bonus} XP. Восстановление засчитано.`);
+}
+
+// ═══════════════════════════════════════
+//  OVERLAY (typewriter)
+// ═══════════════════════════════════════
+function showOverlay(text, callback){
+  const el = document.getElementById('overlay');
+  const textEl = document.getElementById('overlay-text');
+  const closeBtn = document.getElementById('overlay-close');
+  textEl.textContent = '';
+  closeBtn.style.display = 'none';
+  el.classList.add('show');
+  playSound('pop');
+
+  let i=0;
+  const lines = text.split('\n');
+  let full = '';
+
+  function typeNext(){
+    if(i < text.length){
+      full += text[i];
+      textEl.innerHTML = full.replace(/\n/g,'<br>') + '<span class="cursor"></span>';
+      i++;
+      setTimeout(typeNext, i<20 ? 40 : 25);
+    } else {
+      textEl.innerHTML = full.replace(/\n/g,'<br>');
+      closeBtn.style.display = 'block';
+      if(callback) closeBtn.onclick = ()=>{ closeOverlay(); callback(); };
+      else closeBtn.onclick = closeOverlay;
+    }
+  }
+  typeNext();
+}
+
+function closeOverlay(){
+  document.getElementById('overlay').classList.remove('show');
+  playSound('pop');
+}
+
+// ═══════════════════════════════════════
+//  SYSTEM AI CHAT
+// ═══════════════════════════════════════
+const SYS_RESPONSES = {
+  low: [
+    'Обнаружено снижение активности. Пора действовать.',
+    'Система фиксирует недостаточный прогресс. Продолжай движение.',
+    'Каждое выполненное задание — шаг к следующему уровню.',
+  ],
+  mid: [
+    'Прогресс стабилен. Продолжай в том же темпе.',
+    'Хорошие показатели. Система одобряет твой путь.',
+    'Активность зафиксирована. Не останавливайся.',
+  ],
+  high: [
+    'Прогресс подтверждён. Высокая активность. Отличная работа.',
+    'Система в восторге от твоих результатов. Продолжай.',
+    'Превышен порог эффективности. Игрок показывает мощный рост.',
+  ]
+};
+
+const QUESTIONS = [
+  'Как ты себя чувствуешь сейчас?',
+  'Как проходит твой день?',
+  'Удалось ли выполнить задания сегодня?',
+  'Что мешает прогрессу сегодня?',
+  'Оцени свою энергию от 1 до 10.',
+];
+
+function addSysMsg(text){
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg msg-system';
+  div.innerHTML = `<div class="msg-label">[ СИСТЕМА ]</div><div class="msg-text">${text}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addUserMsg(text){
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg msg-user';
+  div.innerHTML = `<div class="msg-label">[ ВЫ ]</div><div class="msg-text">${text}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendChat(){
+  const inp = document.getElementById('chat-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  addUserMsg(val);
+  inp.value = '';
+  setTimeout(()=>{
+    const tier = S.xp < 50 ? 'low' : S.xp < 200 ? 'mid' : 'high';
+    const pool = SYS_RESPONSES[tier];
+    addSysMsg(pool[Math.floor(Math.random()*pool.length)]);
+  }, 600);
+}
+
+function sysAsk(){
+  const q = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+  addSysMsg(q);
+}
+
+// ═══════════════════════════════════════
+//  WEB AUDIO MUSIC
+// ═══════════════════════════════════════
+function getAudio(){
+  if(!audioCtx) audioCtx = new(window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, dur, type='sine', gain=0.08){
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime+dur);
+  } catch(e){}
+}
+
+function playSound(type){
+  if(type==='pop')     { playTone(880,0.08,'sine',0.06); }
+  if(type==='confirm') { playTone(523,0.1,'sine',0.07); setTimeout(()=>playTone(659,0.15,'sine',0.07),100); }
+  if(type==='error')   { playTone(200,0.2,'sawtooth',0.05); }
+}
+
+const WORKOUT_NOTES = [130,160,200,160,130,100,130,160];
+const CALM_NOTES    = [220,247,261,293,261,247,220,196];
+
+let noteIdx=0;
+function playMusicTick(){
+  if(!musicOn) return;
+  const notes = musicMode==='workout' ? WORKOUT_NOTES : CALM_NOTES;
+  const f = notes[noteIdx % notes.length];
+  const dur = musicMode==='workout' ? 0.25 : 0.5;
+  playTone(f, dur, musicMode==='workout'?'square':'sine', 0.04);
+  noteIdx++;
+  musicTimeout = setTimeout(playMusicTick, musicMode==='workout' ? 300 : 600);
+}
+
+function toggleMusic(){
+  musicOn = !musicOn;
+  const btn = document.getElementById('music-btn');
+  const lbl = document.getElementById('music-label');
+  if(musicOn){
+    btn.textContent='⏹'; btn.classList.add('active');
+    lbl.textContent = musicMode==='workout' ? 'ТРЕНИРОВКА' : 'СПОКОЙНАЯ';
+    playMusicTick();
+    startVis();
+  } else {
+    btn.textContent='▶'; btn.classList.remove('active');
+    lbl.textContent='ВЫКЛ';
+    clearTimeout(musicTimeout);
+    stopVis();
+  }
+}
+
+function setMode(m){
+  musicMode = m;
+  document.getElementById('mode-workout').classList.toggle('active', m==='workout');
+  document.getElementById('mode-calm').classList.toggle('active', m==='calm');
+  if(musicOn){
+    clearTimeout(musicTimeout);
+    document.getElementById('music-label').textContent = m==='workout'?'ТРЕНИРОВКА':'СПОКОЙНАЯ';
+    playMusicTick();
+  }
+}
+
+function startVis(){
+  const bars = document.querySelectorAll('.vis-bar');
+  visInterval = setInterval(()=>{
+    bars.forEach(b=>{ b.style.height = (Math.random()*16+3)+'px'; b.style.opacity=(Math.random()*0.5+0.4); });
+  }, 200);
+}
+
+function stopVis(){
+  clearInterval(visInterval);
+  document.querySelectorAll('.vis-bar').forEach(b=>{ b.style.height='4px'; b.style.opacity='0.4'; });
+}
+
+// ═══════════════════════════════════════
+//  NOTIFICATIONS
+// ═══════════════════════════════════════
+function requestNotif(){
+  if(!('Notification' in window)){
+    document.getElementById('notif-status').textContent='Не поддерживается';
+    return;
+  }
+  Notification.requestPermission().then(p=>{
+    document.getElementById('notif-status').textContent = p==='granted' ? '✔ РАЗРЕШЕНО' : '✘ ОТКАЗАНО';
+  });
+}
+
+function sendTestNotif(){
+  if(Notification.permission==='granted'){
+    new Notification('[ СИСТЕМА ]',{ body:'Новое задание ожидает выполнения.', icon:'' });
+  } else {
+    document.getElementById('notif-status').textContent='Сначала разрешите';
+  }
+}
+
+// ═══════════════════════════════════════
+//  STARTUP SEQUENCE
+// ═══════════════════════════════════════
+function startup(){
+  checkStreak();
+  render();
+
+  // Check morning sleep rating
+  const hour = new Date().getHours();
+  if(hour >= 6 && hour < 12 && !S.sleepRated){
+    setTimeout(()=>{ document.getElementById('sleep-card').style.display='block'; }, 2500);
+  }
+
+  setTimeout(()=>{
+    showOverlay('Система активирована...\n\nДобро пожаловать, игрок.\nСтатус: В СЕТИ\n\nОбнаружен новый квест.\nПримешь вызов?', ()=>{
+      setTimeout(newQuest, 300);
+      setTimeout(sysAsk, 1200);
+    });
+  }, 1500);
+
+  // Smart AI message every 5 min
+  setInterval(()=>{
+    const tier = S.xp < 50 ? 'low' : S.xp < 200 ? 'mid' : 'high';
+    const pool = SYS_RESPONSES[tier];
+    addSysMsg(pool[Math.floor(Math.random()*pool.length)]);
+  }, 5*60*1000);
+}
+
+startup();
+</script>
+</body>
+</html>
